@@ -29,6 +29,8 @@ KISMET_CONFIG_FILES=(
     "kismet_webhooks.conf"
     "kismet_device_rules.txt"
     "kismet_device_rules_highlights.txt"
+    "kismet_baseline_rules.conf"
+    "kismet_baseline_rules.txt"
     )
 
 KISMET_DATA_FILES=(
