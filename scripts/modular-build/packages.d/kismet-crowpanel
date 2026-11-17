@@ -1,0 +1,15 @@
+#!/bin/bash
+
+# Built by crowpanel-build from the kismet-crowpanel tree, not by the kismet
+# build, so no platform lists it
+
+PKG_NAME="kismet-crowpanel"
+PKG_DESCRIPTION="Kismet status display for Elecrow CrowPanel ESP32-S3 touch panels"
+
+# A static Go binary; the firmware images are for the panel
+PKG_FPM_ARGS=(--url "https://github.com/kismetwireless/kismet-crowpanel")
+
+pkg_stage() {
+    make -C "${KISMET_SRC}" install DESTDIR="$(_KISMET_STAGE_DIR)" || return 1
+    ${STRIP} "$(_KISMET_STAGE_DIR)/usr/bin/kismet-crowpanel" || return 1
+}

@@ -142,7 +142,7 @@ fi
 
 if test "${CHECKOUT}"x = "HEADx"; then
     echo "*** Cleaning old kismet git packages ***"
-    rm -vf "${DPKG_DIR}"/$(_KISMET_GIT_PACKAGE_GLOB)
+    _KISMET_REMOVE_GIT_PACKAGES kismet
 fi
 
 mv -v "${PKG_OUT}"/*.${PKG_EXT} "${DPKG_DIR}"/ || exit 1

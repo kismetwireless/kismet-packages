@@ -1,0 +1,116 @@
+#!/bin/bash
+
+# kismet-crowpanel package builder, run in a modular build container by
+# crowpanel_build_single.sh.  The tree is versioned and built on its own,
+# but packaged with the kismet packaging helpers.
+#
+# Environment, as modular-build, plus:
+#   /crowpanel          the kismet-crowpanel git tree, mounted read-only
+#   /opt/go             the Go toolchain (see fetch_go.sh), mounted read-only
+#   CHECKOUT            git ref to build; HEAD builds nightly git packages
+#   VERSION             release version, used when CHECKOUT is not HEAD
+
+set -o pipefail
+
+export BUILD_SCRIPT_ROOT="${BUILD_SCRIPT_ROOT:-$(cd "$(dirname "$0")" && pwd)}"
+export KISMET_SRC=/build/kismet-crowpanel
+
+. "${BUILD_SCRIPT_ROOT}/utils/common"
+
+KISMET_BUILD_PACKAGES=("kismet-crowpanel")
+
+( . "$(_KISMET_PACKAGE_FILE kismet-crowpanel)"; _KISMET_CHECK_REQUIRES ) || exit 1
+
+if ! test -x /opt/go/bin/go; then
+    echo "*** No Go toolchain at /opt/go ***"
+    exit 1
+fi
+
+# Pure Go, so every arch cross-compiles with the one amd64 toolchain; never
+# fetch a toolchain or modules
+export PATH="/opt/go/bin:${PATH}"
+export CGO_ENABLED=0 GOOS=linux GOTOOLCHAIN=local GOPROXY=off
+export GOFLAGS="-trimpath -buildvcs=false"
+export GOCACHE=/build/gocache GOPATH=/build/gopath
+
+case "${ARCH}" in
+    amd64)
+        export GOARCH=amd64
+        ;;
+    arm64)
+        export GOARCH=arm64
+        ;;
+    armhf)
+        export GOARCH=arm GOARM=7
+        ;;
+    i386)
+        export GOARCH=386
+        ;;
+    *)
+        echo "*** No Go architecture for ${ARCH} ***"
+        exit 1
+        ;;
+esac
+
+git config --global --add safe.directory /crowpanel/.git
+
+rm -rf "${KISMET_SRC}"
+git clone /crowpanel "${KISMET_SRC}" || exit 1
+
+cd "${KISMET_SRC}" || exit 1
+
+if test "${CHECKOUT}"x = "HEADx" -a "${CROWPANEL_REV}"x != "x"; then
+    echo "Checking out ${CROWPANEL_REV}"
+    git checkout "${CROWPANEL_REV}" || exit 1
+elif test "${CHECKOUT}"x != "x" -a "${CHECKOUT}"x != "HEADx"; then
+    echo "Checking out ${CHECKOUT}"
+    git checkout "${CHECKOUT}" || exit 1
+fi
+
+_BUILDSTAT crowpanel_rev=$(git rev-parse --short HEAD) crowpanel_time=$(git log -1 --format=%cI)
+
+if ! _CHECK_BUILD_NEEDED "crowpanel" "${KISMET_SRC}"; then
+    echo "*** kismet-crowpanel ${ARCH} no build required ***"
+    exit 0
+fi
+
+echo "*** Building kismet-crowpanel ${ARCH} with $(go version) ***"
+
+./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --with-systemdunitdir="${KISMET_SYSTEMD_UNIT_DIR}" || { echo "*** CROWPANEL ${ARCH} CONFIGURE FAILED ***"; exit 1; }
+
+make || { echo "*** CROWPANEL ${ARCH} BUILD FAILED ***"; exit 1; }
+
+_KISMET_PACKAGE_VERSION
+
+echo "*** Packaging kismet-crowpanel ${PACKAGE} ${ARCH} ***"
+
+rm -rf "${PKG_OUT}" "${PKG_STAGE_ROOT}"
+mkdir -p "${PKG_OUT}" "${PKG_STAGE_ROOT}"
+
+( . "$(_KISMET_PACKAGE_FILE kismet-crowpanel)"; _KISMET_PACKAGE ) || { echo "*** FAILED PACKAGING kismet-crowpanel ***"; exit 1; }
+
+if test "${DPKG_INCOMING}"x != "x"; then
+    if ! test -d "${DPKG_DIR}/${DPKG_INCOMING}"; then
+        echo "*** Incoming package directory ${DPKG_INCOMING} does not exist ***"
+        exit 1
+    fi
+
+    mv -v "${PKG_OUT}"/*.${PKG_EXT} "${DPKG_DIR}/${DPKG_INCOMING}"/ || exit 1
+
+    if test "${CHECKOUT}"x = "HEADx"; then
+        echo -n "$(git -C "${KISMET_SRC}" rev-parse --short HEAD)" > "${DPKG_DIR}/${DPKG_INCOMING}/.crowpanel_rev"
+    fi
+
+    exit 0
+fi
+
+if test "${CHECKOUT}"x = "HEADx"; then
+    _KISMET_REMOVE_GIT_PACKAGES crowpanel
+fi
+
+mv -v "${PKG_OUT}"/*.${PKG_EXT} "${DPKG_DIR}"/ || exit 1
+
+_MARK_BUILD_COMPLETE "crowpanel" "${KISMET_SRC}"

@@ -88,6 +88,28 @@ _KISMET_GIT_PACKAGE_GLOB() {
     fi
 }
 
+# _KISMET_REMOVE_GIT_PACKAGES [kismet|crowpanel]
+# Remove the nightly git packages from the kismet tree, or those of
+# kismet-crowpanel, which builds on its own and must survive a kismet build
+_KISMET_REMOVE_GIT_PACKAGES() {
+    local f
+
+    for f in "${DPKG_DIR}"/$(_KISMET_GIT_PACKAGE_GLOB); do
+        test -e "${f}" || continue
+
+        case "$(basename "${f}")" in
+            kismet-crowpanel[_-]*)
+                test "$1" = "crowpanel" || continue
+                ;;
+            *)
+                test "$1" = "kismet" || continue
+                ;;
+        esac
+
+        rm -vf "${f}"
+    done
+}
+
 . "${BUILD_SCRIPT_ROOT}/utils/git"
 . "${BUILD_SCRIPT_ROOT}/utils/fpm"
 . "${BUILD_SCRIPT_ROOT}/utils/kismet"
