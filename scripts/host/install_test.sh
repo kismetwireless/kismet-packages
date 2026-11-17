@@ -116,21 +116,21 @@ fi
 
 for f in /usr/share/kismet-crowpanel/firmware/crowpanel7.bin \
         /usr/share/kismet-crowpanel/firmware/crowpanel5.bin \
-        /etc/kismet-screen/kismet-screen.conf; do
+        /etc/kismet-crowpanel/kismet-crowpanel.conf; do
     if ! test -s "$f"; then
         echo "*** $f was not installed ***"
         FAILED=1
     fi
 done
 
-if ! test -f /lib/systemd/system/kismet-screen.service -o -f /usr/lib/systemd/system/kismet-screen.service; then
-    echo "*** kismet-screen.service was not installed ***"
+if ! test -f /lib/systemd/system/kismet-crowpanel.service -o -f /usr/lib/systemd/system/kismet-crowpanel.service; then
+    echo "*** kismet-crowpanel.service was not installed ***"
     FAILED=1
 fi
 
 # It holds the Kismet credentials
-if test "$(stat -c %a /etc/kismet-screen/kismet-screen.conf 2> /dev/null)" != "600"; then
-    echo "*** /etc/kismet-screen/kismet-screen.conf is not mode 0600 ***"
+if test "$(stat -c %a /etc/kismet-crowpanel/kismet-crowpanel.conf 2> /dev/null)" != "600"; then
+    echo "*** /etc/kismet-crowpanel/kismet-crowpanel.conf is not mode 0600 ***"
     FAILED=1
 fi
 
