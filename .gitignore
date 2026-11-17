@@ -54,3 +54,5 @@ docker-staging/*
 aptly-staging/*
 logs/*
 
+# Toolchains fetched for the builds (fetch_go.sh)
+toolchains/*

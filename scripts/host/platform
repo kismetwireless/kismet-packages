@@ -108,3 +108,25 @@ _PLATFORM_GIT_PACKAGES() {
         echo -n "kismet*git*_$2.deb"
     fi
 }
+
+# _PLATFORM_REMOVE_GIT_PACKAGES [dir] [format] [package arch] [kismet|crowpanel]
+# Remove a target's nightly git packages from the kismet tree, or those of
+# kismet-crowpanel, which builds on its own and must survive a kismet build
+_PLATFORM_REMOVE_GIT_PACKAGES() {
+    local f
+
+    for f in "$1"/$(_PLATFORM_GIT_PACKAGES "$2" "$3"); do
+        test -e "${f}" || continue
+
+        case "$(basename "${f}")" in
+            kismet-crowpanel[_-]*)
+                test "$4" = "crowpanel" || continue
+                ;;
+            *)
+                test "$4" = "kismet" || continue
+                ;;
+        esac
+
+        rm -vf "${f}"
+    done
+}

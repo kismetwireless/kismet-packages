@@ -289,7 +289,7 @@ fi
 # Replace the target's packages with the tested ones
 if test "${CHECKOUT}"x = "HEADx"; then
     echo "*** Cleaning old kismet git packages ***"
-    rm -vf "${HOST_PKG_DIR}"/$(_PLATFORM_GIT_PACKAGES "${PLATFORM_FORMAT}" "${PKG_ARCH}")
+    _PLATFORM_REMOVE_GIT_PACKAGES "${HOST_PKG_DIR}" "${PLATFORM_FORMAT}" "${PKG_ARCH}" kismet
 fi
 
 mv -vf "${INCOMING_DIR}"/*.${PLATFORM_FORMAT} "${HOST_PKG_DIR}"/ || exit 1
