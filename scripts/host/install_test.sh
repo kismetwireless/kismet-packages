@@ -134,6 +134,23 @@ if test "$(stat -c %a /etc/kismet-crowpanel/kismet-crowpanel.conf 2> /dev/null)"
     FAILED=1
 fi
 
+# The notify helper; -h prints its usage
+if ! kismet-crowpanel notify -h 2>&1 | grep -q -- "-socket"; then
+    echo "*** kismet-crowpanel notify -h did not run ***"
+    FAILED=1
+fi
+
+if ! grep -q "^CROWPANEL_NOTIFY=" /etc/kismet-crowpanel/kismet-crowpanel.conf; then
+    echo "*** kismet-crowpanel.conf has no CROWPANEL_NOTIFY ***"
+    FAILED=1
+fi
+
+# The service makes /run/kismet-crowpanel for the notify socket
+if ! grep -qs "^RuntimeDirectory=kismet-crowpanel" /lib/systemd/system/kismet-crowpanel.service /usr/lib/systemd/system/kismet-crowpanel.service; then
+    echo "*** kismet-crowpanel.service has no notify socket directory ***"
+    FAILED=1
+fi
+
 exit ${FAILED}
 EOF
 )
