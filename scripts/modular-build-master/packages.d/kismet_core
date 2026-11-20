@@ -7,6 +7,11 @@ if test "${BUILD_KISMET_CORE}" = "1"; then
         --description "Kismet core" \
         --replaces kismet \
         --replaces kismet-plugins \
+        --conflicts python3-kismetcapturertlamr \
+        --conflicts python3-kismetcapturertl433 \
+        --conflicts python3-kismetcapturertladsb \
+        --conflicts python3-kismetcapturefreaklabszigbee \
+        --conflicts python3-kismetcapturebtgeiger \
         ${CORE_RECOMMENDS} \
         --deb-templates ${BUILD_SCRIPT_ROOT}/debian/kismet.templates \
         --deb-config ${BUILD_SCRIPT_ROOT}/debian/kismet.config \
