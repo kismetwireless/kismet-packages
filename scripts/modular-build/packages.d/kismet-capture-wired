@@ -1,0 +1,21 @@
+#!/bin/bash
+
+PKG_NAME="kismet-capture-wired"
+PKG_DESCRIPTION="Kismet wired Ethernet capture helper"
+PKG_CONFIGURE="--enable-wired"
+
+PKG_REQUIRES=(KISMET_CAPTURE_BASE_DEPENDS KISMET_LIBPCAP)
+PKG_DEPENDS=(
+    "${KISMET_CAPTURE_BASE_DEPENDS[@]}"
+    "${KISMET_LIBPCAP}"
+    )
+
+# Capabilities rather than suid: the helper drops to cap_net_raw for capture;
+# cap_net_admin is only kept by the child which brings interfaces up (ifup=)
+PKG_ACCESS="suid"
+PKG_PROGRAM="/usr/bin/kismet_cap_wired"
+PKG_CAPS="cap_net_raw,cap_net_admin"
+
+pkg_stage() {
+    _KISMET_INSTALL_BIN capture_wired/kismet_cap_wired /usr/bin/kismet_cap_wired || return 1
+}

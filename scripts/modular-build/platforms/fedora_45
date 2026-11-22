@@ -10,6 +10,7 @@ KISMET_BUILD_PACKAGES=(
     "kismet-logtools"
     "kismet-capture-linux-wifi"
     "kismet-capture-linux-bluetooth"
+    "kismet-capture-wired"
     "kismet-capture-hak5-wifi-coconut"
     "kismet-capture-usbwifi"
     "kismet-capture-mm8108-halow"
