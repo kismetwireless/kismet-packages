@@ -1,0 +1,16 @@
+#!/bin/bash
+
+PKG_NAME="kismet-capture-cell-qmi"
+PKG_DESCRIPTION="Kismet cell modem (QMI and MBIM) capture helper"
+
+PKG_REQUIRES=(KISMET_CAPTURE_BASE_DEPENDS)
+PKG_DEPENDS=(
+    "${KISMET_CAPTURE_BASE_DEPENDS[@]}"
+    )
+
+PKG_ACCESS="suid"
+PKG_PROGRAM="/usr/bin/kismet_cap_cell_qmi"
+
+pkg_stage() {
+    _KISMET_INSTALL_BIN capture_cell_qmi/kismet_cap_cell_qmi /usr/bin/kismet_cap_cell_qmi || return 1
+}
