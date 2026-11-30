@@ -12,7 +12,7 @@ PKG_DEPENDS=(
 PKG_ACCESS="device"
 PKG_PROGRAM="/usr/bin/kismet_cap_ti_cc_2531"
 PKG_UDEV_RULE="99-kismet-ticc2531.rules"
-PKG_LEGACY_UDEV_RULES="/etc/udev/rules.d/99-kismet-ticc2521.rules"
+PKG_LEGACY_UDEV_RULES="/etc/udev/rules.d/99-kismet-ticc2521.rules /etc/udev/rules.d/99-kismet-ticc2531.rules"
 
 pkg_stage() {
     _KISMET_INSTALL_BIN capture_ti_cc_2531/kismet_cap_ti_cc_2531 /usr/bin/kismet_cap_ti_cc_2531 || return 1

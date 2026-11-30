@@ -28,6 +28,10 @@
 #   PKG_CAPS                capabilities to set instead of suid (suid only)
 #   PKG_UDEV_RULE           rule in udev/ which grants device access (device, udev)
 #   PKG_LEGACY_UDEV_RULES   rules previous packages installed as conffiles
+#   PKG_RENAMED_FROM        old package name; add it to PKG_CONFLICTS and PKG_REPLACES too
+#   PKG_RENAMED_UDEV_RULES  rules the old package installed as conffiles; rm_conffile
+#                           can't remove another package's conffiles, so the
+#                           maintainer scripts do
 #
 # and the function:
 #
@@ -216,6 +220,8 @@ _KISMET_DEB_ARGS() {
             _FPM_TEMPLATE_VALUE caps "${PKG_CAPS}"
             _FPM_TEMPLATE_VALUE udev_rule "${PKG_UDEV_RULE}"
             _FPM_TEMPLATE_VALUE legacy_rules "${PKG_LEGACY_UDEV_RULES}"
+            _FPM_TEMPLATE_VALUE renamed_from "${PKG_RENAMED_FROM}"
+            _FPM_TEMPLATE_VALUE renamed_rules "${PKG_RENAMED_UDEV_RULES}"
             _FPM_TEMPLATE_VALUE kismet_version "${PACKAGE}"
             ;;
     esac

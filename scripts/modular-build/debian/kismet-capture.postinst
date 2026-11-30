@@ -19,16 +19,30 @@ ACCESS="<%= access %>"
 CAPS="<%= caps %>"
 UDEV_RULE="<%= udev_rule %>"
 LEGACY_RULES="<%= legacy_rules %>"
+RENAMED_RULES="<%= renamed_rules %>"
 KISMET_VERSION="<%= kismet_version %>"
 
 GROUP=kismet
 RULES_SRC=/usr/share/kismet/udev
-RULES_DIR=/etc/udev/rules.d
+RULES_DIR="$DPKG_ROOT/etc/udev/rules.d"
 
 # Older packages installed udev rules directly into /etc as conffiles
 if [ "$LEGACY_RULES" != "none" ]; then
     for r in $LEGACY_RULES; do
         dpkg-maintscript-helper rm_conffile "$r" "${KISMET_VERSION}~" -- "$@"
+    done
+fi
+
+# Finish the renamed package's conffiles the preinst moved aside
+if [ "$1" = "configure" ] && [ "$RENAMED_RULES" != "none" ]; then
+    for r in $RENAMED_RULES; do
+        f="$DPKG_ROOT$r"
+
+        if [ -e "$f.dpkg-backup" ]; then
+            echo "Obsolete conffile $f has been modified by you; saving as $f.dpkg-bak"
+            mv -f "$f.dpkg-backup" "$f.dpkg-bak"
+        fi
+        rm -f "$f.dpkg-remove"
     done
 fi
 
