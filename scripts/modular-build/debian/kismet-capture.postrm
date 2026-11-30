@@ -6,15 +6,36 @@ set -e
 
 UDEV_RULE="<%= udev_rule %>"
 LEGACY_RULES="<%= legacy_rules %>"
+RENAMED_RULES="<%= renamed_rules %>"
 KISMET_VERSION="<%= kismet_version %>"
 
 RULES_SRC=/usr/share/kismet/udev
-RULES_DIR=/etc/udev/rules.d
+RULES_DIR="$DPKG_ROOT/etc/udev/rules.d"
 
 # Older packages installed udev rules directly into /etc as conffiles
 if [ "$LEGACY_RULES" != "none" ]; then
     for r in $LEGACY_RULES; do
         dpkg-maintscript-helper rm_conffile "$r" "${KISMET_VERSION}~" -- "$@"
+    done
+fi
+
+# Put back a renamed package's conffiles if the install failed, or drop the saved copy on purge
+if [ "$RENAMED_RULES" != "none" ]; then
+    for r in $RENAMED_RULES; do
+        f="$DPKG_ROOT$r"
+
+        case "$1" in
+            abort-install|abort-upgrade)
+                if [ -e "$f.dpkg-remove" ]; then
+                    mv -f "$f.dpkg-remove" "$f"
+                elif [ -e "$f.dpkg-backup" ]; then
+                    mv -f "$f.dpkg-backup" "$f"
+                fi
+                ;;
+            purge)
+                rm -f "$f.dpkg-bak" "$f.dpkg-remove" "$f.dpkg-backup"
+                ;;
+        esac
     done
 fi
 

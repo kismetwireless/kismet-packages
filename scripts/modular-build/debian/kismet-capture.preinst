@@ -5,6 +5,8 @@ set -e
 # Kismet capture helper preinst, rendered by fpm --template-scripts.
 
 LEGACY_RULES="<%= legacy_rules %>"
+RENAMED_FROM="<%= renamed_from %>"
+RENAMED_RULES="<%= renamed_rules %>"
 KISMET_VERSION="<%= kismet_version %>"
 
 # Older packages installed udev rules directly into /etc as conffiles
@@ -12,6 +14,35 @@ if [ "$LEGACY_RULES" != "none" ]; then
     for r in $LEGACY_RULES; do
         dpkg-maintscript-helper rm_conffile "$r" "${KISMET_VERSION}~" -- "$@"
     done
+fi
+
+# A renamed package's old conffiles belong to the old name, which rm_conffile can't
+# handle; move them aside the same way, unmodified to .dpkg-remove, edited to .dpkg-backup
+if [ "$RENAMED_FROM" != "none" ] && [ "$RENAMED_RULES" != "none" ]; then
+    case "$1" in
+        install|upgrade)
+            for r in $RENAMED_RULES; do
+                f="$DPKG_ROOT$r"
+
+                if [ -L "$f" ] || [ ! -f "$f" ]; then
+                    continue
+                fi
+
+                old_md5=$(dpkg-query -W -f='${Conffiles}' "$RENAMED_FROM" 2> /dev/null | \
+                    awk -v c="$r" '$1 == c { print $2 }')
+
+                if [ -z "$old_md5" ]; then
+                    continue
+                fi
+
+                if [ "$(md5sum < "$f" | cut -d' ' -f1)" = "$old_md5" ]; then
+                    mv -f "$f" "$f.dpkg-remove"
+                else
+                    mv -f "$f" "$f.dpkg-backup"
+                fi
+            done
+            ;;
+    esac
 fi
 
 exit 0
