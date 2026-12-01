@@ -1,0 +1,25 @@
+#!/bin/bash
+
+PKG_NAME="kismet-capture-usbwifi-modeswitch"
+PKG_DESCRIPTION="Switches USB Wi-Fi adapters out of their driver install CD for kismet_cap_usbwifi"
+PKG_CONFIGURE="--enable-usbwifi"
+
+# Links the userspace-wifi core, which reads compressed firmware with zstd and xz
+PKG_REQUIRES=(KISMET_CAPTURE_BASE_DEPENDS KISMET_LIBUSB KISMET_LIBZSTD KISMET_LIBLZMA)
+PKG_DEPENDS=(
+    "${KISMET_CAPTURE_BASE_DEPENDS[@]}"
+    "${KISMET_LIBUSB}"
+    "${KISMET_LIBZSTD}"
+    "${KISMET_LIBLZMA}"
+    )
+
+# Suid for the same reason as kismet_cap_usbwifi: the install CD id is a stock
+# Realtek id, and ejecting needs the kernel storage driver detached.  The tool
+# lists without root and keeps it only for the eject.
+PKG_ACCESS="suid"
+PKG_PROGRAM="/usr/bin/kismet_cap_usbwifi_modeswitch"
+
+pkg_stage() {
+    _KISMET_INSTALL_BIN capture_userspace_usb_wifi/kismet_cap_usbwifi_modeswitch \
+        /usr/bin/kismet_cap_usbwifi_modeswitch || return 1
+}
