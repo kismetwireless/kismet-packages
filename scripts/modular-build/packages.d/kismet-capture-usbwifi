@@ -1,7 +1,7 @@
 #!/bin/bash
 
 PKG_NAME="kismet-capture-usbwifi"
-PKG_DESCRIPTION="Kismet userspace USB Wi-Fi (MediaTek mt76, Realtek rtw88) capture helper"
+PKG_DESCRIPTION="Kismet userspace USB Wi-Fi (MediaTek mt76, Realtek rtw88 and rtw89) capture helper"
 PKG_CONFIGURE="--enable-usbwifi"
 
 # zstd and xz for compressed firmware
@@ -13,6 +13,9 @@ PKG_DEPENDS=(
     "${KISMET_LIBLZMA}"
     )
 
+# Ejects the driver install CD some Realtek adapters show first
+PKG_RECOMMENDS=("kismet-capture-usbwifi-modeswitch")
+
 # Suid only: the MediaTek and Realtek ids are the stock ids of common Wi-Fi
 # dongles, so a udev rule cannot safely target only the adapters used for
 # capture.  Root also lets libusb detach the kernel driver from the adapter.
@@ -22,9 +25,9 @@ PKG_PROGRAM="/usr/bin/kismet_cap_usbwifi"
 pkg_stage() {
     _KISMET_INSTALL_BIN capture_userspace_usb_wifi/kismet_cap_usbwifi /usr/bin/kismet_cap_usbwifi || return 1
 
-    # Firmware from linux-firmware (mediatek/, rtw88/), with its licenses, which
-    # the userspace drivers load from /usr/share/kismet/firmware first, then from
-    # the system firmware directories.  The vendored userspace-wifi tree also
+    # Firmware from linux-firmware (mediatek/, rtw88/, rtw89/), with its licenses,
+    # which the userspace drivers load from /usr/share/kismet/firmware first, then
+    # from the system firmware directories.  The vendored userspace-wifi tree also
     # carries morse/, which belongs to kismet-capture-mm8108-halow.
     local fw=capture_userspace_usb_wifi/userspace-wifi/firmware
     if [ ! -d "${KISMET_SRC}/${fw}" ]; then
@@ -34,6 +37,7 @@ pkg_stage() {
 
     _KISMET_INSTALL_TREE ${fw}/mediatek /usr/share/kismet/firmware/mediatek || return 1
     _KISMET_INSTALL_TREE ${fw}/rtw88 /usr/share/kismet/firmware/rtw88 || return 1
+    _KISMET_INSTALL_TREE ${fw}/rtw89 /usr/share/kismet/firmware/rtw89 || return 1
     # Links into mediatek/, kept as links
     cp -P "${KISMET_SRC}/${fw}/mt7662.bin" "${KISMET_SRC}/${fw}/mt7662_rom_patch.bin" \
         "$(_KISMET_STAGE_DIR)/usr/share/kismet/firmware/" || return 1

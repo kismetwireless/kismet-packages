@@ -13,6 +13,7 @@ KISMET_BUILD_PACKAGES=(
     "kismet-capture-wired"
     "kismet-capture-hak5-wifi-coconut"
     "kismet-capture-usbwifi"
+    "kismet-capture-usbwifi-modeswitch"
     "kismet-capture-mm8108-halow"
     "kismet-capture-ubertooth-one"
     "kismet-capture-rtl433-v2"
