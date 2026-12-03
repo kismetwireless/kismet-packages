@@ -45,6 +45,7 @@ pkg_stage() {
     _KISMET_INSTALL_SCRIPT kismet_server /usr/bin/kismet_server || return 1
     _KISMET_INSTALL_BIN kismet_cap_pcapfile /usr/bin/kismet_cap_pcapfile || return 1
     _KISMET_INSTALL_BIN kismet_cap_kismetdb /usr/bin/kismet_cap_kismetdb || return 1
+    _KISMET_INSTALL_BIN tools/kismet_list_sources /usr/bin/kismet_list_sources || return 1
 
     for c in "${KISMET_CONFIG_FILES[@]}"; do
         _KISMET_INSTALL_FILE conf/${c} /etc/kismet/${c} || return 1

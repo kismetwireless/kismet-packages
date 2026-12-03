@@ -42,6 +42,7 @@ CONFIGURE_VARS += \
 define Build/Compile
 	$(MAKE) -C $(PKG_BUILD_DIR) \
 	LD="$(TARGET_CXX)" \
+	tools/kismet_list_sources \
 	log_tools/kismetdb_clean \
 	log_tools/kismetdb_dump_devices \
 	log_tools/kismetdb_statistics \
@@ -54,6 +55,7 @@ endef
 
 define Package/kismet-tools/install
 	$(INSTALL_DIR) $(1)/usr/bin
+	$(INSTALL_BIN) $(PKG_BUILD_DIR)/tools/kismet_list_sources $(1)/usr/bin/
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/log_tools/kismetdb_clean $(1)/usr/bin/
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/log_tools/kismetdb_dump_devices $(1)/usr/bin/
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/log_tools/kismetdb_statistics $(1)/usr/bin/
