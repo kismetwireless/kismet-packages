@@ -1,10 +1,11 @@
-PKG_VERSION:=2023-07-R1
+PKG_UPSTREAM_VERSION:=2026-10-R1
+PKG_VERSION:=2026.10.1
 PKG_RELEASE:=1
 
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)
 PKG_SOURCE_PROTO:=git
 PKG_SOURCE_URL:=https://github.com/kismetwireless/kismet.git
-PKG_SOURCE_VERSION:=kismet-$(PKG_VERSION)
+PKG_SOURCE_VERSION:=kismet-$(PKG_UPSTREAM_VERSION)
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-$(PKG_SOURCE_VERSION).tar.gz
 PKG_SOURCE_SUBDIR:=$(PKG_NAME)-$(PKG_VERSION)
 
@@ -21,6 +22,10 @@ CONFIGURE_OPTS := \
 	--disable-element-typesafety \
 	--disable-debuglibs \
 	--disable-libcap \
-	--disable-libwebsockets \
+	--enable-libwebsockets \
 	--disable-libnm \
-	--disable-wifi-coconut
+	--disable-wifi-coconut \
+	--disable-librtlsdr \
+	--disable-mosquitto \
+	--disable-ubertooth \
+	--disable-lmsensors
