@@ -11,7 +11,7 @@ define Package/kismet-tools
   CATEGORY:=Network
   TITLE:=Kismet server and log tools
   URL:=https://www.kismetwireless.net
-  DEPENDS:=+libpthread +libpcap +libpcre2 +libstdcpp +libsqlite3 +zlib +libatomic +libsensors +libcap +libusb-1.0
+  DEPENDS:=+libpthread +libpcap +libpcre2 +libstdcpp +libsqlite3 +zlib +libatomic
   SUBMENU:=kismet
 endef
 
@@ -25,14 +25,9 @@ define Build/Configure
 endef
 
 CONFIGURE_ARGS += \
-	--sysconfdir=/etc/kismet \
-	--bindir=/usr/bin \
-	--disable-python-tools \
-	--with-protoc=$(STAGING_DIR_HOSTPKG)/bin/protoc \
-	--enable-protobuflite \
-	--disable-element-typesafety \
-	--disable-debuglibs \
-	--disable-libwebsockets
+	$(CONFIGURE_OPTS) \
+	--disable-libwebsockets \
+	--disable-libusb
 
 # Override libs to force lpthread because we don't detect it properly on openwrt
 CONFIGURE_VARS += \
@@ -40,9 +35,9 @@ CONFIGURE_VARS += \
 	LIBS="-lm -lpthread" 
 
 define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR) \
+	+$(MAKE) $(PKG_JOBS) -C $(PKG_BUILD_DIR) \
 	LD="$(TARGET_CXX)" \
-	tools/kismet_list_sources \
+	tools/kismet_discovery \
 	log_tools/kismetdb_clean \
 	log_tools/kismetdb_dump_devices \
 	log_tools/kismetdb_statistics \
@@ -55,7 +50,7 @@ endef
 
 define Package/kismet-tools/install
 	$(INSTALL_DIR) $(1)/usr/bin
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/tools/kismet_list_sources $(1)/usr/bin/
+	$(INSTALL_BIN) $(PKG_BUILD_DIR)/tools/kismet_discovery $(1)/usr/bin/
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/log_tools/kismetdb_clean $(1)/usr/bin/
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/log_tools/kismetdb_dump_devices $(1)/usr/bin/
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/log_tools/kismetdb_statistics $(1)/usr/bin/

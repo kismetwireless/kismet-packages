@@ -6,6 +6,8 @@ PKG_NAME:=kismet-capture-sdr-rtl433
 
 include ../kismet.mk
 
+PKG_BUILD_DEPENDS:=protobuf/host
+
 include $(INCLUDE_DIR)/package.mk
 include $(TOPDIR)/feeds/packages/lang/python/python3-package.mk
 

@@ -11,7 +11,7 @@ define Package/kismet-capture-ti-cc2531
   CATEGORY:=Network
   TITLE:=Kismet TI CC2531 802.15.4 Capture Support
   URL:=https://www.kismetwireless.net
-  DEPENDS:=+libpthread +libpcap +libnl +libcap +protobuf-lite +libprotobuf-c +libusb-1.0 
+  DEPENDS:=$(KISMET_CAPTURE_DEPENDS) +libusb-1.0
   SUBMENU:=kismet
 endef
 
@@ -31,10 +31,10 @@ CONFIGURE_ARGS += \
 # Override libs to force lpthread because we don't detect it properly on openwrt
 CONFIGURE_VARS += \
 	CXXFLAGS="$$$$CXXFLAGS"  \
-	LIBS="-lm -lpthread" 
+	LIBS="-lm -lpthread"
 
 define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR) \
+	+$(MAKE) $(PKG_JOBS) -C $(PKG_BUILD_DIR) \
 	LD="$(TARGET_CXX)" \
 	capture_ti_cc_2531/kismet_cap_ti_cc_2531
 endef

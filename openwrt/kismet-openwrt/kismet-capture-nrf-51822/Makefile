@@ -11,7 +11,7 @@ define Package/kismet-capture-nrf-51822
   CATEGORY:=Network
   TITLE:=Kismet NRF51822 BTLE
   URL:=https://www.kismetwireless.net
-  DEPENDS:=+libpthread +libpcap +libnl +libcap +protobuf-lite +libprotobuf-c +libusb-1.0 
+  DEPENDS:=$(KISMET_CAPTURE_DEPENDS)
   SUBMENU:=kismet
 endef
 
@@ -31,10 +31,10 @@ CONFIGURE_ARGS += \
 # Override libs to force lpthread because we don't detect it properly on openwrt
 CONFIGURE_VARS += \
 	CXXFLAGS="$$$$CXXFLAGS"  \
-	LIBS="-lm -lpthread" 
+	LIBS="-lm -lpthread"
 
 define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR) \
+	+$(MAKE) $(PKG_JOBS) -C $(PKG_BUILD_DIR) \
 	LD="$(TARGET_CXX)" \
 	capture_nrf_51822/kismet_cap_nrf_51822
 endef
